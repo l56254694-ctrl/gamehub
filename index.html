@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub - Ultimate Web Gaming</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f111a;
+            --bg-secondary: #16192b;
+            --bg-card: #1f233a;
+            --accent: #6c5ce7;
+            --accent-hover: #5849c4;
+            --text-main: #f1f2f6;
+            --text-muted: #a4b0be;
+            --border: #2f3542;
+            --sidebar-width: 240px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-left: 0.5rem;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        /* Main Content Layout */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .search-container {
+            position: relative;
+            width: 350px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Content Views */
+        .view {
+            display: none;
+            padding: 2rem;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Categories Filter */
+        .category-bar {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cat-btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Game Grid & Cards */
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .card-thumb {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            background-color: var(--bg-secondary);
+        }
+
+        .card-body {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-category {
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-play {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-play:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-fav {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-fav.active, .btn-fav:hover {
+            color: #ff4757;
+        }
+
+        /* Single Game Player Screen */
+        #game-player-screen {
+            display: none;
+            flex-direction: column;
+            padding: 1.5rem;
+            height: 100%;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .btn-back {
+            background: var(--bg-secondary);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .player-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .player-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        /* Built-in Browser Tab Interface */
+        .browser-app {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 70px);
+            background: var(--bg-primary);
+        }
+
+        .browser-bar {
+            background: var(--bg-secondary);
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .browser-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .browser-btn:hover {
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .browser-address {
+            flex: 1;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .browser-frame-container {
+            flex: 1;
+            position: relative;
+            background: white;
+        }
+
+        .browser-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .frame-error-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-primary);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            aside { width: 100%; height: auto; padding: 1rem; }
+            .nav-links { flex-direction: row; overflow-x: auto; }
+            .search-container { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">
+            <i class="fa-solid font-gamepad"></i>
+            <span>GameHub</span>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchView('home-view', this)"><i class="fa-solid fa-house"></i> Home</li>
+            <li class="nav-item" onclick="switchView('games-view', this)"><i class="fa-solid fa-gamepad"></i> Games</li>
+            <li class="nav-item" onclick="switchView('browser-view', this)"><i class="fa-solid fa-globe"></i> Browser</li>
+            <li class="nav-item" onclick="switchView('favorites-view', this)"><i class="fa-solid fa-heart"></i> Favorites</li>
+            <li class="nav-item" onclick="switchView('recent-view', this)"><i class="fa-solid fa-clock-rotate-left"></i> History</li>
+        </ul>
+    </aside>
+
+    <main>
+        <header>
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="global-search" placeholder="Search games..." oninput="handleSearch(this.value)">
+            </div>
+        </header>
+
+        <div id="home-view" class="view active">
+            <div class="category-bar">
+                <button class="cat-btn active" onclick="filterCategory('All')">All</button>
+                <button class="cat-btn" onclick="filterCategory('Arcade')">Arcade</button>
+                <button class="cat-btn" onclick="filterCategory('Puzzle')">Puzzle</button>
+                <button class="cat-btn" onclick="filterCategory('Action')">Action</button>
+                <button class="cat-btn" onclick="filterCategory('Strategy')">Strategy</button>
+            </div>
+
+            <h2 class="section-title"><i class="fa-solid fa-fire" style="color: #ff6b6b;"></i> Featured Games</h2>
+            <div class="game-grid" id="featured-grid"></div>
+
+            <h2 class="section-title"><i class="fa-solid fa-clock"></i> Recently Played</h2>
+            <div class="game-grid" id="home-recent-grid"></div>
+        </div>
+
+        <div id="games-view" class="view">
+            <h2 class="section-title"><i class="fa-solid fa-border-all"></i> Game Library</h2>
+            <div class="game-grid" id="all-games-grid"></div>
+        </div>
+
+        <div id="favorites-view" class="view">
+            <h2 class="section-title"><i class="fa-solid fa-heart" style="color: #ff4757;"></i> Favorite Games</h2>
+            <div class="game-grid" id="favorites-grid"></div>
+        </div>
+
+        <div id="recent-view" class="view">
+            <h2 class="section-title"><i class="fa-solid fa-history"></i> Play History</h2>
+            <div class="game-grid" id="recent-grid"></div>
+        </div>
+
+        <div id="browser-view" class="view" style="padding: 0;">
+            <div class="browser-app">
+                <div class="browser-bar">
+                    <button class="browser-btn" onclick="browserNav('back')"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button class="browser-btn" onclick="browserNav('forward')"><i class="fa-solid fa-arrow-right"></i></button>
+                    <button class="browser-btn" onclick="browserNav('reload')"><i class="fa-solid fa-rotate-right"></i></button>
+                    <button class="browser-btn" onclick="browserNav('home')"><i class="fa-solid fa-house"></i></button>
+                    <input type="text" id="browser-url" class="browser-address" value="https://wikipedia.org" onkeydown="if(event.key==='Enter') navigateBrowser()">
+                    <button class="browser-btn" onclick="navigateBrowser()"><i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+                </div>
+                <div class="browser-frame-container">
+                    <iframe id="browser-frame" src="https://wikipedia.org" class="browser-frame"></iframe>
+                    <div id="browser-error" class="frame-error-overlay">
+                        <i class="fa-solid fa-shield-halved fa-3x" style="color: #ff4757;"></i>
+                        <h3>Embedding Restricted</h3>
+                        <p>This website prevents direct embedding inside other apps due to security restrictions.</p>
+                        <button class="btn-play" onclick="openExternalBrowser()"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-player-screen">
+            <div class="player-header">
+                <button class="btn-back" onclick="closeGamePlayer()"><i class="fa-solid fa-arrow-left"></i> Back to Games</button>
+                <h2 id="player-title">Game Title</h2>
+                <button class="btn-back" onclick="toggleFullscreen()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+            </div>
+            <div class="player-container" id="player-container">
+                <iframe id="game-iframe" src="" allowfullscreen></iframe>
+            </div>
+            <div class="player-controls">
+                <div>
+                    <span id="player-category" class="card-category">Category</span>
+                    <p id="player-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Game Description</p>
+                </div>
+                <button id="player-fav-btn" class="btn-fav" onclick="toggleFavoriteCurrent()"><i class="fa-solid fa-heart"></i></button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Game Database Engine
+        const gamesList = [
+            { id: 1, title: "2048", category: "Puzzle", desc: "Combine matching numbers to reach 2048!", url: "https://play2048.co/", thumb: "https://picsum.photos/seed/2048/300/200" },
+            { id: 2, title: "Hextris", category: "Arcade", desc: "Fast-paced hexagonal puzzle challenge.", url: "https://hextris.io/", thumb: "https://picsum.photos/seed/hextris/300/200" },
+            { id: 3, title: "Pacman Classic", category: "Arcade", desc: "Navigate the maze and eat dots while dodging ghosts.", url: "https://freepacman.org/", thumb: "https://picsum.photos/seed/pacman/300/200" },
+            { id: 4, title: "Tower Game", category: "Strategy", desc: "Stack blocks as high as you can in this timing game.", url: "https://tower-game.com/", thumb: "https://picsum.photos/seed/tower/300/200" },
+            { id: 5, title: "Snake", category: "Arcade", desc: "Classic retro arcade snake survival game.", url: "https://playsnake.org/", thumb: "https://picsum.photos/seed/snake/300/200" }
+        ];
+
+        // Generate mock games list to reach large catalog scale
+        for (let i = 6; i <= 100; i++) {
+            const categories = ["Action", "Arcade", "Puzzle", "Strategy", "Racing", "Sports"];
+            const cat = categories[i % categories.length];
+            gamesList.push({
+                id: i,
+                title: `${cat} Quest ${i}`,
+                category: cat,
+                desc: `Enjoy this exciting custom ${cat.toLowerCase()} game directly in your browser.`,
+                url: "https://play2048.co/",
+                thumb: `https://picsum.photos/seed/game${i}/300/200`
+            });
+        }
+
+        // Local Storage State Management
+        let favorites = JSON.parse(localStorage.getItem("gh_favorites") || "[]");
+        let recentlyPlayed = JSON.parse(localStorage.getItem("gh_recent") || "[]");
+        let activeGameId = null;
+
+        // Navigation Controller
+        function switchView(viewId, navElement) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('game-player-screen').style.display = 'none';
+            document.getElementById(viewId).classList.add('active');
+
+            if (navElement) {
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                navElement.classList.add('active');
+            }
+            renderAllGrids();
+        }
+
+        // Card Rendering
+        function createGameCard(game) {
+            const isFav = favorites.includes(game.id);
+            return `
+                <div class="game-card" onclick="launchGame(${game.id})">
+                    <img src="${game.thumb}" alt="${game.title}" class="card-thumb" loading="lazy">
+                    <div class="card-body">
+                        <span class="card-category">${game.category}</span>
+                        <div class="card-title">${game.title}</div>
+                        <p class="card-desc">${game.desc}</p>
+                        <div class="card-actions">
+                            <button class="btn-play" onclick="event.stopPropagation(); launchGame(${game.id})">
+                                <i class="fa-solid fa-play"></i> Play
+                            </button>
+                            <button class="btn-fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${game.id})">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGrid(containerId, list) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            if (list.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1;">No games found in this list.</p>`;
+                return;
+            }
+            container.innerHTML = list.map(createGameCard).join('');
+        }
+
+        function renderAllGrids() {
+            renderGrid('featured-grid', gamesList.slice(0, 4));
+            
+            const recentGames = gamesList.filter(g => recentlyPlayed.includes(g.id));
+            renderGrid('home-recent-grid', recentGames.slice(0, 4));
+            renderGrid('recent-grid', recentGames);
+
+            const favGames = gamesList.filter(g => favorites.includes(g.id));
+            renderGrid('favorites-grid', favGames);
+
+            renderGrid('all-games-grid', gamesList);
+        }
+
+        // Game Launching & Player Setup
+        function launchGame(gameId) {
+            const game = gamesList.find(g => g.id === gameId);
+            if (!game) return;
+
+            activeGameId = gameId;
+
+            // Track Recently Played
+            recentlyPlayed = [gameId, ...recentlyPlayed.filter(id => id !== gameId)];
+            localStorage.setItem("gh_recent", JSON.stringify(recentlyPlayed));
+
+            // Hide views, show player
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const playerScreen = document.getElementById('game-player-screen');
+            playerScreen.style.display = 'flex';
+
+            document.getElementById('player-title').innerText = game.title;
+            document.getElementById('player-category').innerText = game.category;
+            document.getElementById('player-desc').innerText = game.desc;
+            document.getElementById('game-iframe').src = game.url;
+
+            updateFavButtonUI();
+        }
+
+        function closeGamePlayer() {
+            document.getElementById('game-iframe').src = "";
+            switchView('home-view', document.querySelectorAll('.nav-item')[0]);
+        }
+
+        function toggleFullscreen() {
+            const container = document.getElementById('player-container');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(err => alert("Error enabling fullscreen"));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(favId => favId !== id);
+            } else {
+                favorites.push(id);
+            }
+            localStorage.setItem("gh_favorites", JSON.stringify(favorites));
+            renderAllGrids();
+            if (activeGameId === id) updateFavButtonUI();
+        }
+
+        function toggleFavoriteCurrent() {
+            if (activeGameId) toggleFavorite(activeGameId);
+        }
+
+        function updateFavButtonUI() {
+            const favBtn = document.getElementById('player-fav-btn');
+            if (favorites.includes(activeGameId)) {
+                favBtn.classList.add('active');
+            } else {
+                favBtn.classList.remove('active');
+            }
+        }
+
+        // Search & Category Filters
+        function handleSearch(query) {
+            const filtered = gamesList.filter(g => 
+                g.title.toLowerCase().includes(query.toLowerCase()) || 
+                g.category.toLowerCase().includes(query.toLowerCase())
+            );
+            renderGrid('all-games-grid', filtered);
+            switchView('games-view', document.querySelectorAll('.nav-item')[1]);
+        }
+
+        function filterCategory(cat) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (cat === 'All') {
+                renderGrid('featured-grid', gamesList.slice(0, 4));
+            } else {
+                const filtered = gamesList.filter(g => g.category === cat);
+                renderGrid('featured-grid', filtered);
+            }
+        }
+
+        // Built-In Browser Simulation Engine
+        function navigateBrowser() {
+            let url = document.getElementById('browser-url').value.trim();
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+                document.getElementById('browser-url').value = url;
+            }
+            document.getElementById('browser-error').style.display = 'none';
+            document.getElementById('browser-frame').src = url;
+        }
+
+        function browserNav(action) {
+            const frame = document.getElementById('browser-frame');
+            if (action === 'reload') frame.src = frame.src;
+            if (action === 'home') {
+                document.getElementById('browser-url').value = 'https://wikipedia.org';
+                navigateBrowser();
+            }
+        }
+
+        function openExternalBrowser() {
+            const url = document.getElementById('browser-url').value;
+            window.open(url, '_blank');
+        }
+
+        // Initialize App
+        window.onload = function() {
+            renderAllGrids();
+        };
+    </script>
+</body>
+</html>
